@@ -5,1209 +5,1002 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stripe API v1 vs. v2 Readiness Assessment</title>
   <style>
-    /* ==========================================================================
-       Design Tokens & High-Contrast Stripe-Inspired Developer Documentation Theme
-       ========================================================================== */
     :root {
       --bg-page: #f6f9fc;
       --bg-card: #ffffff;
       --bg-subtle: #f8fafc;
-      --bg-hover: #f1f5f9;
-      --bg-selected: #eef2ff;
-      --border-default: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --border-selected: #4f46e5;
+      --bg-step: #f1f5f9;
       --text-primary: #0a2540;
       --text-secondary: #425466;
-      --text-muted: #64748b;
+      --text-muted: #697386;
+      --border-color: #e3e8ee;
       --brand-primary: #635bff;
-      --brand-primary-hover: #4f46e5;
-      --brand-text-on-primary: #ffffff;
-      --focus-ring: #2563eb;
+      --brand-hover: #5248ff;
+      --brand-light: #f0efff;
+      --focus-ring: #0073e6;
 
-      /* Outcome Badge Colors (WCAG AA+ Contrast) */
-      --outcome-v1-bg: #f1f5f9;
-      --outcome-v1-border: #64748b;
-      --outcome-v1-text: #1e293b;
+      --v1-bg: #eff6ff;
+      --v1-border: #bfdbfe;
+      --v1-text: #1e40af;
 
-      --outcome-hybrid-bg: #fef3c7;
-      --outcome-hybrid-border: #d97706;
-      --outcome-hybrid-text: #78350f;
+      --hybrid-bg: #fefce8;
+      --hybrid-border: #fde047;
+      --hybrid-text: #854d0e;
 
-      --outcome-v2-bg: #ecfdf5;
-      --outcome-v2-border: #059669;
-      --outcome-v2-text: #064e3b;
+      --v2-bg: #ecfdf5;
+      --v2-border: #a7f3d0;
+      --v2-text: #065f46;
 
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --shadow-card: 0 4px 20px rgba(10, 37, 64, 0.06), 0 1px 3px rgba(10, 37, 64, 0.08);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --shadow-card: 0 4px 16px rgba(10, 37, 64, 0.08);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg-page: #0b1120;
-        --bg-card: #111827;
-        --bg-subtle: #1e293b;
-        --bg-hover: #1e293b;
-        --bg-selected: #1e1b4b;
-        --border-default: #334155;
-        --border-strong: #475569;
-        --border-selected: #818cf8;
-        --text-primary: #f8fafc;
+        --bg-page: #0a1929;
+        --bg-card: #112236;
+        --bg-subtle: #172b42;
+        --bg-step: #1b324d;
+        --text-primary: #f6f9fc;
         --text-secondary: #cbd5e1;
         --text-muted: #94a3b8;
+        --border-color: #263c54;
         --brand-primary: #7a73ff;
-        --brand-primary-hover: #635bff;
-        --brand-text-on-primary: #ffffff;
-        --focus-ring: #60a5fa;
+        --brand-hover: #918bff;
+        --brand-light: #1e2347;
+        --focus-ring: #38bdf8;
 
-        --outcome-v1-bg: #1e293b;
-        --outcome-v1-border: #94a3b8;
-        --outcome-v1-text: #f1f5f9;
+        --v1-bg: #172554;
+        --v1-border: #1d4ed8;
+        --v1-text: #bfdbfe;
 
-        --outcome-hybrid-bg: #451a03;
-        --outcome-hybrid-border: #f59e0b;
-        --outcome-hybrid-text: #fef3c7;
+        --hybrid-bg: #422006;
+        --hybrid-border: #a16207;
+        --hybrid-text: #fef08a;
 
-        --outcome-v2-bg: #064e3b;
-        --outcome-v2-border: #10b981;
-        --outcome-v2-text: #ecfdf5;
+        --v2-bg: #064e3b;
+        --v2-border: #059669;
+        --v2-text: #a7f3d0;
 
-        --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.45);
+        --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.35);
       }
     }
 
-    /* ==========================================================================
-       Base & Reset Styles
-       ========================================================================== */
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
-    }
-
-    html {
-      font-size: 16px;
-      scroll-behavior: smooth;
     }
 
     body {
       margin: 0;
-      padding: 0;
-      font-family: var(--font-sans);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-primary);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+      padding: 24px 16px 64px;
     }
 
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.875em;
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-default);
-      padding: 0.1em 0.35em;
-      border-radius: 4px;
-    }
-
-    /* Screen-reader only utility */
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    /* ==========================================================================
-       Layout Container
-       ========================================================================== */
     .container {
-      width: 100%;
       max-width: 780px;
       margin: 0 auto;
-      padding: 1.5rem 1rem 4rem;
     }
 
-    @media (min-width: 640px) {
-      .container {
-        padding: 2.5rem 1.5rem 5rem;
-      }
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
     }
 
-    /* ==========================================================================
-       Header & Progress Bar
-       ========================================================================== */
-    .header {
-      margin-bottom: 1.5rem;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.8125rem;
+    .badge {
+      display: inline-block;
+      background: var(--brand-light);
+      color: var(--brand-primary);
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--brand-primary);
-      margin-bottom: 0.5rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
     }
 
     h1 {
-      margin: 0 0 0.5rem;
+      margin: 0 0 10px;
       font-size: 1.65rem;
-      font-weight: 800;
       line-height: 1.25;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    @media (min-width: 640px) {
-      h1 {
-        font-size: 2rem;
-      }
     }
 
     .subtitle {
       margin: 0;
+      color: var(--text-secondary);
       font-size: 1rem;
-      color: var(--text-secondary);
     }
 
-    .progress-wrapper {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.25rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 1px 2px rgba(10, 37, 64, 0.04);
-    }
-
-    .progress-header {
+    .progress-bar-wrap {
+      margin-top: 20px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 0.5rem;
+      gap: 12px;
     }
 
     .progress-track {
-      width: 100%;
+      flex: 1;
       height: 8px;
-      background-color: var(--bg-subtle);
+      background: var(--border-color);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid var(--border-default);
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
-      background-color: var(--brand-primary);
-      border-radius: 999px;
+      background: var(--brand-primary);
       transition: width 0.25s ease;
     }
 
-    /* ==========================================================================
-       Quiz Card & Option Cards
-       ========================================================================== */
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-default);
+    .progress-text {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    fieldset.question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
       border-radius: var(--radius-lg);
-      padding: 1.5rem;
+      padding: 24px 28px;
+      margin: 0 0 20px;
       box-shadow: var(--shadow-card);
     }
 
-    @media (min-width: 640px) {
-      .card {
-        padding: 2rem;
-      }
+    fieldset.question-card.unanswered-highlight {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
     }
 
-    .question-fieldset {
-      border: none;
-      margin: 0;
+    legend {
+      font-weight: 700;
+      font-size: 1.08rem;
       padding: 0;
-    }
-
-    .question-meta {
-      font-size: 0.8125rem;
-      font-weight: 700;
-      color: var(--brand-primary);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 0.4rem;
-    }
-
-    .question-legend {
-      font-size: 1.2rem;
-      font-weight: 700;
-      line-height: 1.4;
+      margin-bottom: 14px;
+      float: left;
+      width: 100%;
       color: var(--text-primary);
-      margin-bottom: 1.25rem;
-      padding: 0;
     }
 
     .options-list {
+      clear: both;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 10px;
     }
 
-    .option-card {
-      position: relative;
+    .option-label {
       display: flex;
       align-items: flex-start;
-      gap: 0.875rem;
-      padding: 1rem 1.125rem;
-      border: 2px solid var(--border-default);
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border-color);
       border-radius: var(--radius-md);
-      background-color: var(--bg-card);
+      background: var(--bg-subtle);
       cursor: pointer;
-      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+      min-height: 48px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .option-card:hover {
-      border-color: var(--border-strong);
-      background-color: var(--bg-hover);
+    .option-label:hover {
+      border-color: var(--brand-primary);
     }
 
-    .option-card.is-selected {
-      border-color: var(--border-selected);
-      background-color: var(--bg-selected);
+    .option-label:has(input:checked) {
+      border-color: var(--brand-primary);
+      background: var(--brand-light);
     }
 
-    .option-card:focus-within {
+    .option-label:has(input:focus-visible) {
       outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
 
-    .option-radio {
-      appearance: none;
-      -webkit-appearance: none;
+    input[type="radio"] {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand-primary);
       flex-shrink: 0;
-      width: 1.25rem;
-      height: 1.25rem;
-      margin-top: 0.18rem;
-      border: 2px solid var(--border-strong);
-      border-radius: 50%;
-      background-color: var(--bg-card);
-      display: grid;
-      place-content: center;
       cursor: pointer;
     }
 
-    .option-radio::before {
-      content: "";
-      width: 0.625rem;
-      height: 0.625rem;
-      border-radius: 50%;
-      transform: scale(0);
-      transition: transform 0.12s ease-in-out;
-      background-color: var(--brand-primary);
+    .option-text {
+      font-size: 0.96rem;
+      color: var(--text-primary);
     }
 
-    .option-radio:checked {
-      border-color: var(--brand-primary);
-    }
-
-    .option-radio:checked::before {
-      transform: scale(1);
-    }
-
-    .option-radio:focus {
-      outline: none;
-    }
-
-    .option-content {
-      flex: 1;
-    }
-
-    .option-header {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .option-letter {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 1.5rem;
-      height: 1.5rem;
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: rgba(99, 91, 255, 0.12);
+      padding: 1px 5px;
       border-radius: 4px;
-      font-size: 0.8125rem;
-      font-weight: 700;
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-default);
-      color: var(--text-primary);
     }
 
-    .option-card.is-selected .option-letter {
-      background-color: var(--brand-primary);
-      border-color: var(--brand-primary);
-      color: var(--brand-text-on-primary);
-    }
-
-    .option-title {
-      font-weight: 600;
-      font-size: 0.975rem;
-      color: var(--text-primary);
-    }
-
-    .option-detail {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-top: 0.25rem;
-    }
-
-    /* ==========================================================================
-       Navigation Controls & Buttons
-       ========================================================================== */
-    .nav-bar {
+    .actions {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
+      gap: 12px;
       align-items: center;
-      gap: 0.75rem;
-      margin-top: 1.75rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border-default);
+      margin-top: 24px;
     }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      min-height: 44px;
-      padding: 0.65rem 1.25rem;
+    button {
       font-family: inherit;
-      font-size: 0.9375rem;
+      font-size: 1rem;
       font-weight: 600;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      border: none;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      min-height: 46px;
+      transition: background-color 0.15s ease, transform 0.05s ease;
     }
 
-    .btn:focus-visible {
+    button:focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
     }
 
     .btn-primary {
-      background-color: var(--brand-primary);
-      color: var(--brand-text-on-primary);
+      background: var(--brand-primary);
+      color: #ffffff;
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background-color: var(--brand-primary-hover);
+    .btn-primary:hover {
+      background: var(--brand-hover);
     }
 
     .btn-secondary {
-      background-color: var(--bg-card);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-secondary);
       color: var(--text-primary);
-      border-color: var(--border-strong);
     }
 
-    .btn-secondary:hover:not(:disabled) {
-      background-color: var(--bg-hover);
+    .validation-msg {
+      color: #dc2626;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin: 0;
     }
 
-    /* ==========================================================================
-       Results View
-       ========================================================================== */
-    .results-section {
+    .result-panel {
       display: none;
+      margin-top: 28px;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-card);
     }
 
-    .results-section.is-visible {
+    .result-panel.visible {
       display: block;
     }
 
-    .outcome-banner {
-      padding: 1.5rem;
+    .result-banner {
+      padding: 20px 24px;
       border-radius: var(--radius-md);
-      border-left: 6px solid var(--outcome-v1-border);
-      background-color: var(--outcome-v1-bg);
-      color: var(--outcome-v1-text);
-      margin-bottom: 1.5rem;
+      border: 1.5px solid;
+      margin-bottom: 24px;
     }
 
-    .outcome-banner.outcome-v1 {
-      border-left-color: var(--outcome-v1-border);
-      background-color: var(--outcome-v1-bg);
-      color: var(--outcome-v1-text);
+    .result-banner.tier-v1 {
+      background: var(--v1-bg);
+      border-color: var(--v1-border);
+      color: var(--v1-text);
     }
 
-    .outcome-banner.outcome-hybrid {
-      border-left-color: var(--outcome-hybrid-border);
-      background-color: var(--outcome-hybrid-bg);
-      color: var(--outcome-hybrid-text);
+    .result-banner.tier-hybrid {
+      background: var(--hybrid-bg);
+      border-color: var(--hybrid-border);
+      color: var(--hybrid-text);
     }
 
-    .outcome-banner.outcome-v2 {
-      border-left-color: var(--outcome-v2-border);
-      background-color: var(--outcome-v2-bg);
-      color: var(--outcome-v2-text);
+    .result-banner.tier-v2 {
+      background: var(--v2-bg);
+      border-color: var(--v2-border);
+      color: var(--v2-text);
     }
 
-    .score-pill {
-      display: inline-block;
-      font-size: 0.8125rem;
+    .result-score {
+      font-size: 0.85rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      background-color: rgba(255, 255, 255, 0.75);
-      color: #0a2540;
-      margin-bottom: 0.6rem;
+      margin-bottom: 4px;
     }
 
-    .outcome-title {
-      margin: 0 0 0.5rem;
+    .result-title {
+      margin: 0 0 8px;
       font-size: 1.45rem;
-      font-weight: 800;
-      line-height: 1.3;
     }
 
-    .outcome-summary {
+    .result-summary {
       margin: 0;
-      font-size: 0.975rem;
-      line-height: 1.6;
+      font-size: 0.98rem;
     }
 
-    .next-steps-box {
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-default);
+    .section-heading {
+      margin: 26px 0 6px;
+      font-size: 1.15rem;
+      color: var(--text-primary);
+    }
+
+    .section-intro {
+      margin: 0 0 16px;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+
+    .learning-path {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .path-stage {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 1.25rem;
-      margin-bottom: 1.75rem;
+      padding: 16px 18px;
     }
 
-    .next-steps-box h3 {
-      margin: 0 0 0.65rem;
+    .stage-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stage-pill {
+      background: var(--brand-primary);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .stage-title {
+      margin: 0;
       font-size: 1rem;
       font-weight: 700;
       color: var(--text-primary);
     }
 
-    .next-steps-box ul {
-      margin: 0;
-      padding-left: 1.25rem;
-      color: var(--text-secondary);
-      font-size: 0.925rem;
+    .resource-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .next-steps-box li + li {
-      margin-top: 0.4rem;
+    .resource-card {
+      display: block;
+      text-decoration: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      transition: border-color 0.15s ease, transform 0.1s ease;
     }
 
-    .breakdown-heading {
-      margin: 0 0 1rem;
-      font-size: 1.125rem;
+    .resource-card:hover {
+      border-color: var(--brand-primary);
+      transform: translateY(-1px);
+    }
+
+    .resource-card:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .resource-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .resource-title {
       font-weight: 700;
-      color: var(--text-primary);
+      font-size: 0.96rem;
+      color: var(--brand-primary);
+    }
+
+    .resource-type {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-step);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .resource-desc {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border-color);
+      margin: 24px 0;
     }
 
     .breakdown-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .breakdown-item {
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.125rem;
-      background-color: var(--bg-card);
-    }
-
-    .breakdown-q {
-      font-size: 0.875rem;
-      font-weight: 700;
+      margin: 12px 0 0;
+      padding-left: 20px;
       color: var(--text-secondary);
-      margin-bottom: 0.3rem;
     }
 
-    .breakdown-a {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 0.35rem;
-    }
-
-    .breakdown-rationale {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin: 0;
-    }
-
-    .badge-signal {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 0.15rem 0.5rem;
-      border-radius: 4px;
-      margin-left: 0.4rem;
-      vertical-align: middle;
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    .results-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border-default);
-    }
-
-    .copy-feedback {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--brand-primary);
-      align-self: center;
-    }
-
-    .footer-note {
-      margin-top: 1.5rem;
-      text-align: center;
-      font-size: 0.8125rem;
-      color: var(--text-muted);
+    .breakdown-list li {
+      margin-bottom: 8px;
+      font-size: 0.94rem;
     }
   </style>
 </head>
 <body>
-  <main class="container" id="main-content">
-    <header class="header">
-      <div class="eyebrow">Stripe Developer Curriculum &bull; Self-Assessment</div>
-      <h1>Stripe API v1 vs. v2 Readiness Assessment</h1>
+  <main class="container">
+    <header>
+      <span class="badge">Stripe Developer Curriculum</span>
+      <h1>Should You Stay on API v1 or Move to v2?</h1>
       <p class="subtitle">
-        Answer 6 quick questions about your current Stripe integration to find out whether you’re good to stay on <code>/v1</code>, adopt <code>/v2</code>, or run both side-by-side.
+        Answer six quick questions about how your integration is built today to see which API namespace fits best—and get a tailored Stripe learning path for your next steps.
       </p>
+      <div class="progress-bar-wrap" aria-label="Quiz completion progress">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-text" id="progressText">0 of 6 answered</span>
+      </div>
     </header>
 
-    <!-- Progress Indicator -->
-    <section class="progress-wrapper" aria-label="Assessment progress">
-      <div class="progress-header">
-        <span id="progress-label">Question 1 of 6</span>
-        <span id="progress-answered">0 of 6 answered</span>
+    <form id="quizForm" novalidate>
+      <div id="questionsContainer"></div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">See My Recommendation & Learning Path</button>
+        <button type="button" class="btn-secondary" id="resetBtn">Reset Answers</button>
+        <p class="validation-msg" id="validationMsg" role="alert" aria-live="assertive"></p>
       </div>
-      <div
-        class="progress-track"
-        role="progressbar"
-        id="progress-bar"
-        aria-valuemin="0"
-        aria-valuemax="6"
-        aria-valuenow="0"
-        aria-valuetext="0 of 6 questions answered"
-      >
-        <div class="progress-fill" id="progress-fill"></div>
+    </form>
+
+    <section class="result-panel" id="resultPanel" aria-live="polite" tabindex="-1">
+      <div class="result-banner" id="resultBanner">
+        <div class="result-score" id="resultScore"></div>
+        <h2 class="result-title" id="resultTitle"></h2>
+        <p class="result-summary" id="resultSummary"></p>
       </div>
+
+      <h3 class="section-heading">Recommended Learning Path</h3>
+      <p class="section-intro" id="learningPathIntro"></p>
+      <div class="learning-path" id="learningPathContainer"></div>
+
+      <hr class="divider" />
+
+      <h3 class="section-heading">How your answers shaped this result</h3>
+      <ul class="breakdown-list" id="breakdownList"></ul>
     </section>
-
-    <!-- Interactive Quiz Card -->
-    <section class="card" id="quiz-card" aria-labelledby="question-legend">
-      <fieldset class="question-fieldset">
-        <div class="question-meta" id="question-meta">Question 1 of 6</div>
-        <legend class="question-legend" id="question-legend"></legend>
-        <div class="options-list" id="options-list" role="radiogroup" aria-labelledby="question-legend"></div>
-      </fieldset>
-
-      <div class="nav-bar">
-        <button type="button" class="btn btn-secondary" id="prev-btn">
-          &larr; Previous
-        </button>
-        <button type="button" class="btn btn-primary" id="next-btn" disabled>
-          Next Question &rarr;
-        </button>
-      </div>
-    </section>
-
-    <!-- Results Card -->
-    <section class="card results-section" id="results-card" tabindex="-1" aria-labelledby="outcome-title">
-      <div class="outcome-banner" id="outcome-banner">
-        <span class="score-pill" id="score-pill">Score: 0 / 13 points</span>
-        <h2 class="outcome-title" id="outcome-title"></h2>
-        <p class="outcome-summary" id="outcome-summary"></p>
-      </div>
-
-      <div class="next-steps-box" id="next-steps-box">
-        <h3>Recommended Next Steps</h3>
-        <ul id="next-steps-list"></ul>
-      </div>
-
-      <h3 class="breakdown-heading">How Your Integration Answers Shaped This Result</h3>
-      <div class="breakdown-list" id="breakdown-list"></div>
-
-      <div class="results-actions">
-        <button type="button" class="btn btn-primary" id="copy-btn">
-          Copy Result Summary
-        </button>
-        <button type="button" class="btn btn-secondary" id="retake-btn">
-          Retake Quiz
-        </button>
-        <span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span>
-      </div>
-    </section>
-
-    <!-- Live region for screen reader announcements -->
-    <div class="sr-only" aria-live="polite" id="sr-announcer"></div>
-
-    <footer class="footer-note">
-      Note: Both <code>/v1</code> and <code>/v2</code> endpoints can be used together in the same Stripe integration and tested safely in Sandboxes.
-    </footer>
   </main>
 
   <script>
-    (function () {
-      "use strict";
-
-      /**
-       * Diagnostic Questions Data
-       * Options in every question are ordered strictly in ascending point order:
-       * A = +0 pts (v1 fit), B = +1 pt (hybrid/flexible fit), C = +2 or +3 pts (v2 fit).
-       */
-      const QUESTIONS = [
-        {
-          id: "q1",
-          topic: "Endpoint Scope",
-          prompt: "Which Stripe endpoints does your product need right now?",
-          options: [
-            {
-              letter: "A",
-              label: "All the features we need already exist in /v1",
-              detail: "For example: standard Payments, Billing, Connect, or Customers workflows.",
-              points: 0,
-              signal: "v1 Fit",
-              rationale: "Your required functionality is already served by /v1, which contains the majority of Stripe's API surface."
-            },
-            {
-              letter: "B",
-              label: "Our existing /v1 flows work fine, though we want to experiment with one or two new /v2 capabilities alongside them",
-              detail: "We want incremental adoption without rewriting working /v1 code.",
-              points: 1,
-              signal: "Hybrid Fit",
-              rationale: "Stripe explicitly supports calling /v1 and /v2 endpoints side-by-side within the exact same integration."
-            },
-            {
-              letter: "C",
-              label: "We are building a net-new feature or integration that specifically requires endpoints only available in /v2",
-              detail: "For example: v2 Core Accounts, Event Destinations, or Money Management APIs.",
-              points: 3,
-              signal: "v2 Required",
-              rationale: "Because your target capability lives in the /v2 namespace, adopting /v2 endpoints is required for this workflow."
-            }
-          ]
-        },
-        {
-          id: "q2",
-          topic: "HTTP Client & SDK Usage",
-          prompt: "How does your codebase communicate with the Stripe API?",
-          options: [
-            {
-              letter: "A",
-              label: "We make raw HTTP/cURL requests using application/x-www-form-urlencoded bodies",
-              detail: "We prefer not to refactor our HTTP client to JSON or indexed query brackets (param[0]=val).",
-              points: 0,
-              signal: "v1 Fit",
-              rationale: "API v2 requires JSON request bodies (application/json), explicit Stripe-Version headers, and indexed array brackets (param[0]=val) for direct HTTP calls."
-            },
-            {
-              letter: "B",
-              label: "We use an official Stripe server-side SDK or the Stripe CLI",
-              detail: "Node, Python, Ruby, Java, Go, .NET, PHP, or the stripe v2 CLI commands.",
-              points: 1,
-              signal: "SDK Advantage",
-              rationale: "Official server-side SDKs automatically handle JSON encoding, Stripe-Version headers, bracketed query parameters, and auto-pagination for /v2."
-            },
-            {
-              letter: "C",
-              label: "We make raw HTTP requests and already prefer pure JSON request/response payloads (application/json)",
-              detail: "Our stack already standardizes on application/json across external APIs.",
-              points: 2,
-              signal: "v2 Fit",
-              rationale: "API v2 uses application/json for both requests and responses, eliminating form-encoding translation."
-            }
-          ]
-        },
-        {
-          id: "q3",
-          topic: "Webhooks & Event Payloads",
-          prompt: "How does your webhook handler process incoming events from Stripe?",
-          options: [
-            {
-              letter: "A",
-              label: "Our webhook consumers expect full object snapshots inside the event payload",
-              detail: "We rely on reading the full resource directly from the event without making a follow-up GET request.",
-              points: 0,
-              signal: "v1 Fit",
-              rationale: "API v2 resources emit thin events (minimal, unversioned push payloads) rather than full snapshot payloads."
-            },
-            {
-              letter: "B",
-              label: "We don't rely heavily on webhooks, or we already handle both snapshot and thin events",
-              detail: "Event payload format isn't a blocker for our integration.",
-              points: 1,
-              signal: "Flexible",
-              rationale: "Having flexible event handling lets you adopt /v2 endpoints without re-architecting core webhook pipelines."
-            },
-            {
-              letter: "C",
-              label: "Our system is built around lightweight notifications (\"thin events\") that trigger an API fetch for the latest state",
-              detail: "We receive a minimal event notification and fetch the latest object state via API—or we're ready to adopt thin events.",
-              points: 2,
-              signal: "v2 Fit",
-              rationale: "Your event architecture already matches API v2's thin-event model and Event Destinations workflow."
-            }
-          ]
-        },
-        {
-          id: "q4",
-          topic: "List Consistency & Latency",
-          prompt: "What are your read-after-write consistency requirements when listing resources?",
-          options: [
-            {
-              letter: "A",
-              label: "Critical workflows immediately call a top-level list endpoint right after creating/updating an object",
-              detail: "We require immediate read-after-write consistency on top-level list queries.",
-              points: 0,
-              signal: "v1 Fit",
-              rationale: "Top-level lists in /v1 provide immediate consistency, whereas /v2 lists are eventually consistent by default."
-            },
-            {
-              letter: "B",
-              label: "We mostly fetch individual records by ID rather than relying on immediately consistent list queries",
-              detail: "List consistency semantics rarely impact our user flows.",
-              points: 1,
-              signal: "Flexible",
-              rationale: "Point lookups by ID avoid list consistency trade-offs across both /v1 and /v2."
-            },
-            {
-              letter: "C",
-              label: "Lower-latency list responses matter more to us than immediate read-after-write consistency",
-              detail: "Our application handles eventual consistency gracefully.",
-              points: 2,
-              signal: "v2 Fit",
-              rationale: "API v2 lists are designed for lower-latency rendering using eventual consistency by default."
-            }
-          ]
-        },
-        {
-          id: "q5",
-          topic: "Object Expansion, Pagination & Metadata",
-          prompt: "How heavily do you rely on expand and custom pagination loops?",
-          options: [
-            {
-              letter: "A",
-              label: "Our codebase depends on expand to hydrate nested objects in a single call and uses starting_after / ending_before cursor logic",
-              detail: "We also clear metadata keys using empty strings (\"\").",
-              points: 0,
-              signal: "v1 Fit",
-              rationale: "API v2 does not support expand (using include on supported endpoints instead), uses page tokens/URLs, and requires null to remove metadata keys."
-            },
-            {
-              letter: "B",
-              label: "We rarely expand nested objects or paginate large lists",
-              detail: "Our requests are mostly straightforward single-resource calls.",
-              points: 1,
-              signal: "Flexible",
-              rationale: "Minimal reliance on /v1-specific query conventions keeps switching costs low."
-            },
-            {
-              letter: "C",
-              label: "We use an official SDK for pagination (or are fine following next_page_url) and only need fields supported by include",
-              detail: "Adapting to include parameters and null metadata deletion is straightforward for us.",
-              points: 2,
-              signal: "v2 Fit",
-              rationale: "Your data-fetching patterns align cleanly with /v2's include parameter, URL-based pagination, and explicit null metadata removal."
-            }
-          ]
-        },
-        {
-          id: "q6",
-          topic: "Idempotency & Request Observability",
-          prompt: "What are your idempotency and request debugging needs?",
-          options: [
-            {
-              letter: "A",
-              label: "Standard 24-hour idempotency on POST requests and viewing logs in the classic Developers Dashboard fit our workflow",
-              detail: "Our team debugs API calls primarily in the standard Developers Dashboard.",
-              points: 0,
-              signal: "v1 Fit",
-              rationale: "Note that /v2 request logs are only visible in Stripe Workbench (not the classic Developers Dashboard)."
-            },
-            {
-              letter: "B",
-              label: "Basic POST idempotency is sufficient, and our team is comfortable checking Workbench when debugging newer endpoints",
-              detail: "Switching to Workbench for debugging is an easy adjustment.",
-              points: 1,
-              signal: "Flexible",
-              rationale: "Comfort with Stripe Workbench removes the primary observability hurdle when testing or running /v2 calls."
-            },
-            {
-              letter: "C",
-              label: "We need idempotent DELETE requests, automatic retry safety on failed requests for up to 30 days, and already use Workbench for request logs",
-              detail: "Automatic retry safety on failed requests and Workbench observability add real value for us.",
-              points: 2,
-              signal: "v2 Fit",
-              rationale: "API v2 extends idempotency to DELETE requests, expands replay windows to 30 days, retries failed calls safely, and integrates with Workbench."
-            }
-          ]
-        }
-      ];
-
-      /**
-       * Three Diagnostic Outcomes
-       */
-      const OUTCOMES = {
-        v1: {
-          cssClass: "outcome-v1",
-          title: "You’re good to stay on API v1",
-          summary:
-            "Your integration relies on /v1 patterns—such as form-encoded direct requests, snapshot webhook payloads, immediate top-level list consistency, or expand parameters. Because /v1 remains fully supported and covers the majority of Stripe’s API surface, migrating right now would require unnecessary refactoring without immediate payoff.",
-          nextSteps: [
-            "Keep your existing /v1 integration running as-is—there is no forced migration off /v1.",
-            "Continue using your current webhook snapshot handlers, expand parameters, and Developers Dashboard logs.",
-            "Revisit /v2 only when you plan to adopt a net-new capability built specifically in the /v2 namespace."
-          ]
-        },
-        hybrid: {
-          cssClass: "outcome-hybrid",
-          title: "Either way works (or take a hybrid approach)",
-          summary:
-            "Because your integration uses flexible patterns—or an official server-side SDK that abstracts away JSON encoding, Stripe-Version headers, and pagination—you aren’t locked into one namespace. Stay on /v1 for existing flows and call /v2 endpoints side-by-side whenever a new feature calls for it.",
-          nextSteps: [
-            "Keep proven /v1 flows untouched while calling /v2 endpoints in the exact same codebase for new capabilities.",
-            "Ensure your server-side Stripe SDK or Stripe CLI is up to date so API versioning and auto-pagination work automatically.",
-            "Remember to check Stripe Workbench (rather than the classic Developers Dashboard) when inspecting /v2 request logs."
-          ]
-        },
-        v2: {
-          cssClass: "outcome-v2",
-          title: "You should move to (or build on) API v2",
-          summary:
-            "Your architecture and requirements align cleanly with /v2 design patterns—whether because you need /v2-exclusive capabilities, standardize on JSON payloads, process thin events, prefer lower-latency eventually consistent lists, or benefit from 30-day idempotent retries across POST and DELETE requests.",
-          nextSteps: [
-            "Test your /v2 integration workflows in a Stripe Sandbox before rolling out to production.",
-            "Verify that webhook consumers handle thin event payloads and use null (instead of \"\") when removing metadata keys.",
-            "Use Stripe Workbench to monitor and debug /v2 request logs, and leverage Idempotency-Key headers on POST and DELETE calls."
-          ]
-        }
-      };
-
-      // Application State
-      let currentIndex = 0;
-      const answers = new Array(QUESTIONS.length).fill(null);
-
-      // DOM References
-      const progressLabelEl = document.getElementById("progress-label");
-      const progressAnsweredEl = document.getElementById("progress-answered");
-      const progressBarEl = document.getElementById("progress-bar");
-      const progressFillEl = document.getElementById("progress-fill");
-
-      const quizCardEl = document.getElementById("quiz-card");
-      const questionMetaEl = document.getElementById("question-meta");
-      const questionLegendEl = document.getElementById("question-legend");
-      const optionsListEl = document.getElementById("options-list");
-      const prevBtnEl = document.getElementById("prev-btn");
-      const nextBtnEl = document.getElementById("next-btn");
-
-      const resultsCardEl = document.getElementById("results-card");
-      const outcomeBannerEl = document.getElementById("outcome-banner");
-      const scorePillEl = document.getElementById("score-pill");
-      const outcomeTitleEl = document.getElementById("outcome-title");
-      const outcomeSummaryEl = document.getElementById("outcome-summary");
-      const nextStepsListEl = document.getElementById("next-steps-list");
-      const breakdownListEl = document.getElementById("breakdown-list");
-      const copyBtnEl = document.getElementById("copy-btn");
-      const retakeBtnEl = document.getElementById("retake-btn");
-      const copyFeedbackEl = document.getElementById("copy-feedback");
-      const srAnnouncerEl = document.getElementById("sr-announcer");
-
-      let latestSummaryPlainText = "";
-
-      /**
-       * Update progress bar and ARIA attributes
-       */
-      function updateProgress(isComplete) {
-        const answeredCount = answers.filter((a) => a !== null).length;
-        const total = QUESTIONS.length;
-        const percentage = Math.round((answeredCount / total) * 100);
-
-        progressLabelEl.textContent = isComplete
-          ? "Assessment Complete"
-          : `Question ${currentIndex + 1} of ${total}`;
-        progressAnsweredEl.textContent = `${answeredCount} of ${total} answered`;
-
-        progressBarEl.setAttribute("aria-valuenow", String(answeredCount));
-        progressBarEl.setAttribute("aria-valuetext", `${answeredCount} of ${total} questions answered`);
-        progressFillEl.style.width = `${percentage}%`;
+    const RESOURCE_CATALOG = {
+      v2Overview: {
+        title: "API v2 Overview & Namespace Comparison",
+        type: "Core Guide",
+        url: "https://docs.stripe.com/api-v2-overview",
+        desc: "Compare /v1 and /v2 side-by-side across JSON encoding, pagination tokens, list consistency, metadata deletion, and idempotency."
+      },
+      mixedNamespaces: {
+        title: "Use APIs from v1 and v2 in the Same Integration",
+        type: "Architecture Pattern",
+        url: "https://docs.stripe.com/api-v2-overview#using-apis-from-the-v1-and-v2-namespaces-in-the-same-integration",
+        desc: "Learn how to call /v1 and /v2 endpoints side-by-side using a single Stripe SDK client without rewriting your existing codebase."
+      },
+      sandboxes: {
+        title: "Test API v2 Endpoints with Sandboxes",
+        type: "Environment Setup",
+        url: "https://docs.stripe.com/sandboxes",
+        desc: "Create isolated test environments—required for safely validating /v2 endpoints and webhooks before going live."
+      },
+      workbenchEvents: {
+        title: "Configure Event Destinations & Inspect Logs in Workbench",
+        type: "Observability & Setup",
+        url: "https://docs.stripe.com/workbench/event-destinations",
+        desc: "Set up webhook, EventBridge, or Event Grid destinations and inspect /v2 request logs (which appear exclusively in Workbench)."
+      },
+      howEventsWork: {
+        title: "How Events Work: Thin Events vs. Snapshot Events",
+        type: "Events Guide",
+        url: "https://docs.stripe.com/events/how-events-work",
+        desc: "Understand lightweight unversioned thin event payloads emitted by /v2 APIs and when to combine them with snapshot destinations."
+      },
+      accountsV2: {
+        title: "Connect and the Accounts v2 API",
+        type: "Product Guide",
+        url: "https://docs.stripe.com/connect/accounts-v2",
+        desc: "Explore unified Account configurations (merchant, customer, recipient) and see how /v2 handles Connect and Global Payouts."
+      },
+      accountsV2Ref: {
+        title: "Accounts v2 API Reference",
+        type: "API Reference",
+        url: "https://docs.stripe.com/api/v2/core/accounts",
+        desc: "Inspect request schemas, JSON bodies, and response structures for creating and updating v2 Account objects."
+      },
+      includeValues: {
+        title: "Include-Dependent Response Values in API v2",
+        type: "Query Guide",
+        url: "https://docs.stripe.com/api-includable-response-values",
+        desc: "See how the include[0]=... query parameter replaces v1's expand parameter to hydrate optional fields in /v2 responses."
+      },
+      idempotencyV2: {
+        title: "Idempotency & 30-Day Replay in API v2",
+        type: "Reliability Guide",
+        url: "https://docs.stripe.com/api-v2-overview#idempotency",
+        desc: "Learn how /v2 supports idempotent POST and DELETE requests, retries failed operations safely, and extends replay windows to 30 days."
+      },
+      sdksAndCli: {
+        title: "Server-Side SDKs & Stripe CLI (stripe v2)",
+        type: "Developer Tools",
+        url: "https://docs.stripe.com/development",
+        desc: "Use official server-side SDKs or the Stripe CLI to handle JSON encoding, Stripe-Version headers, and auto-pagination automatically."
+      },
+      eventsV2Ref: {
+        title: "Events v2 API Reference",
+        type: "API Reference",
+        url: "https://docs.stripe.com/api/v2/core/events",
+        desc: "Review endpoints for retrieving full event data after your listener receives a thin event notification."
       }
+    };
 
-      /**
-       * Render the active question and its clickable/keyboard-accessible option cards
-       */
-      function renderQuestion() {
-        const q = QUESTIONS[currentIndex];
-        const selectedOptionIndex = answers[currentIndex];
+    const QUESTIONS = [
+      {
+        id: "q1",
+        legend: "1. Which Stripe endpoints does your product need right now?",
+        options: [
+          {
+            label: "A. All the features we need already exist in /v1 (e.g., standard Payments, Billing, Connect, Customers).",
+            points: 0,
+            note: "All required endpoints are already available in /v1.",
+            resources: []
+          },
+          {
+            label: "B. Our existing /v1 flows work fine, though we want to adopt one or two new /v2 capabilities alongside them.",
+            points: 1,
+            note: "You want to pair existing /v1 flows with selective /v2 features.",
+            resources: ["mixedNamespaces"]
+          },
+          {
+            label: "C. We are building a net-new feature or integration that specifically requires /v2 endpoints (e.g., Accounts v2, Event Destinations, Money Management).",
+            points: 3,
+            note: "Your roadmap specifically requires /v2-exclusive endpoints.",
+            resources: ["accountsV2", "accountsV2Ref"]
+          }
+        ]
+      },
+      {
+        id: "q2",
+        legend: "2. How does your codebase communicate with the Stripe API?",
+        options: [
+          {
+            label: "A. We make raw HTTP/cURL requests using application/x-www-form-urlencoded bodies and don't want to refactor our HTTP client.",
+            points: 0,
+            note: "Your HTTP client is tied to form-encoded requests rather than JSON.",
+            resources: ["sdksAndCli"]
+          },
+          {
+            label: "B. We use an official Stripe server-side SDK (Node, Python, Ruby, Java, Go, .NET, PHP) or the Stripe CLI.",
+            points: 1,
+            note: "Your official SDK or CLI handles JSON serialization, Stripe-Version headers, and pagination automatically.",
+            resources: ["sdksAndCli"]
+          },
+          {
+            label: "C. We make raw HTTP requests and already prefer pure JSON request/response payloads (application/json).",
+            points: 2,
+            note: "Your stack already prefers pure JSON request and response bodies.",
+            resources: ["v2Overview"]
+          }
+        ]
+      },
+      {
+        id: "q3",
+        legend: "3. How does your webhook handler process incoming events from Stripe?",
+        options: [
+          {
+            label: "A. Our webhook consumers expect full object snapshots inside the event payload so we avoid a follow-up GET request.",
+            points: 0,
+            note: "Your webhook pipeline depends on full snapshot event payloads.",
+            resources: ["howEventsWork"]
+          },
+          {
+            label: "B. We don't rely heavily on webhooks, or our listeners can handle both snapshot and thin events.",
+            points: 1,
+            note: "Your event architecture has minimal friction with thin events.",
+            resources: ["howEventsWork"]
+          },
+          {
+            label: "C. Our system is built around lightweight notifications (thin events) that trigger an API fetch for the latest state.",
+            points: 2,
+            note: "Your event consumer pattern aligns directly with /v2 thin events.",
+            resources: ["howEventsWork", "eventsV2Ref"]
+          }
+        ]
+      },
+      {
+        id: "q4",
+        legend: "4. What are your read-after-write consistency requirements when listing resources?",
+        options: [
+          {
+            label: "A. Critical workflows immediately call a top-level list endpoint right after creating/updating an object and require immediate consistency.",
+            points: 0,
+            note: "You rely on immediate consistency for top-level list endpoints.",
+            resources: []
+          },
+          {
+            label: "B. We mostly fetch individual records by ID rather than relying on immediately consistent list queries.",
+            points: 1,
+            note: "Fetching objects by ID avoids eventual-consistency edge cases on /v2 lists.",
+            resources: []
+          },
+          {
+            label: "C. Lower-latency list responses matter more to us than immediate consistency, and our app handles eventual consistency gracefully.",
+            points: 2,
+            note: "Your app is built for /v2's lower-latency, eventually consistent list behavior.",
+            resources: ["v2Overview"]
+          }
+        ]
+      },
+      {
+        id: "q5",
+        legend: "5. How heavily do you rely on expand and custom pagination loops?",
+        options: [
+          {
+            label: "A. Our codebase depends on expand to hydrate nested objects in one call and uses starting_after / ending_before cursor logic.",
+            points: 0,
+            note: "Your queries depend on /v1's expand parameter and ID-based cursor pagination.",
+            resources: ["includeValues"]
+          },
+          {
+            label: "B. We rarely expand nested objects or paginate large lists.",
+            points: 1,
+            note: "Minimal reliance on expand or custom list pagination makes namespace choice flexible.",
+            resources: []
+          },
+          {
+            label: "C. We use an official SDK for pagination (or follow next_page_url) and only need fields supported by include.",
+            points: 2,
+            note: "Your query patterns fit /v2's include parameter and URL-based pagination.",
+            resources: ["includeValues"]
+          }
+        ]
+      },
+      {
+        id: "q6",
+        legend: "6. What are your idempotency and observability needs?",
+        options: [
+          {
+            label: "A. Standard 24-hour idempotency on POST requests and viewing logs in the classic Developers Dashboard fit our workflow.",
+            points: 0,
+            note: "Classic Developers Dashboard logs and 24-hour POST idempotency meet your needs.",
+            resources: []
+          },
+          {
+            label: "B. Basic POST idempotency is sufficient, and our team is comfortable using Workbench to inspect request logs.",
+            points: 1,
+            note: "Your team is comfortable inspecting /v2 request logs in Workbench.",
+            resources: ["workbenchEvents"]
+          },
+          {
+            label: "C. We need idempotent DELETE requests, automatic retry safety on failed requests for up to 30 days, and already use Workbench.",
+            points: 2,
+            note: "You benefit directly from /v2's 30-day idempotent retries across POST and DELETE.",
+            resources: ["idempotencyV2", "workbenchEvents"]
+          }
+        ]
+      }
+    ];
 
-        questionMetaEl.textContent = `Question ${currentIndex + 1} of ${QUESTIONS.length} • ${q.topic}`;
-        questionLegendEl.textContent = q.prompt;
-        optionsListEl.innerHTML = "";
+    const questionsContainer = document.getElementById("questionsContainer");
+    const quizForm = document.getElementById("quizForm");
+    const resetBtn = document.getElementById("resetBtn");
+    const validationMsg = document.getElementById("validationMsg");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const progressTrack = document.getElementById("progressTrack");
+    const resultPanel = document.getElementById("resultPanel");
+    const resultBanner = document.getElementById("resultBanner");
+    const resultScore = document.getElementById("resultScore");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultSummary = document.getElementById("resultSummary");
+    const learningPathIntro = document.getElementById("learningPathIntro");
+    const learningPathContainer = document.getElementById("learningPathContainer");
+    const breakdownList = document.getElementById("breakdownList");
 
-        q.options.forEach((opt, optIdx) => {
-          const isSelected = selectedOptionIndex === optIdx;
-          const inputId = `${q.id}-opt-${optIdx}`;
+    function renderQuestions() {
+      questionsContainer.innerHTML = "";
+      QUESTIONS.forEach((q) => {
+        const fieldset = document.createElement("fieldset");
+        fieldset.className = "question-card";
+        fieldset.id = `fieldset-${q.id}`;
 
-          const labelEl = document.createElement("label");
-          labelEl.className = `option-card${isSelected ? " is-selected" : ""}`;
-          labelEl.setAttribute("for", inputId);
+        const legend = document.createElement("legend");
+        legend.textContent = q.legend;
+        fieldset.appendChild(legend);
 
-          const radioEl = document.createElement("input");
-          radioEl.type = "radio";
-          radioEl.name = q.id;
-          radioEl.id = inputId;
-          radioEl.value = String(optIdx);
-          radioEl.className = "option-radio";
-          radioEl.checked = isSelected;
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options-list";
 
-          radioEl.addEventListener("change", () => {
-            selectOption(optIdx);
+        q.options.forEach((opt, idx) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = q.id;
+          input.value = String(idx);
+          input.addEventListener("change", () => {
+            fieldset.classList.remove("unanswered-highlight");
+            validationMsg.textContent = "";
+            updateProgress();
           });
 
-          const contentEl = document.createElement("div");
-          contentEl.className = "option-content";
+          const span = document.createElement("span");
+          span.className = "option-text";
+          span.textContent = opt.label;
 
-          const headerEl = document.createElement("div");
-          headerEl.className = "option-header";
-
-          const letterEl = document.createElement("span");
-          letterEl.className = "option-letter";
-          letterEl.setAttribute("aria-hidden", "true");
-          letterEl.textContent = opt.letter;
-
-          const titleEl = document.createElement("span");
-          titleEl.className = "option-title";
-          titleEl.textContent = opt.label;
-
-          headerEl.appendChild(letterEl);
-          headerEl.appendChild(titleEl);
-
-          const detailEl = document.createElement("div");
-          detailEl.className = "option-detail";
-          detailEl.textContent = opt.detail;
-
-          contentEl.appendChild(headerEl);
-          contentEl.appendChild(detailEl);
-
-          labelEl.appendChild(radioEl);
-          labelEl.appendChild(contentEl);
-          optionsListEl.appendChild(labelEl);
+          label.appendChild(input);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
         });
 
-        // Update navigation buttons
-        prevBtnEl.disabled = currentIndex === 0;
-        nextBtnEl.disabled = selectedOptionIndex === null;
-        nextBtnEl.textContent =
-          currentIndex === QUESTIONS.length - 1 ? "See My Recommendation →" : "Next Question →";
+        fieldset.appendChild(optionsDiv);
+        questionsContainer.appendChild(fieldset);
+      });
+    }
 
-        updateProgress(false);
-      }
-
-      /**
-       * Handle selecting an answer option
-       */
-      function selectOption(optIdx) {
-        answers[currentIndex] = optIdx;
-
-        // Visually update cards without destroying focus
-        const cards = optionsListEl.querySelectorAll(".option-card");
-        cards.forEach((card, idx) => {
-          card.classList.toggle("is-selected", idx === optIdx);
-        });
-
-        nextBtnEl.disabled = false;
-        updateProgress(false);
-      }
-
-      /**
-       * Compute score, determine outcome bucket, and render the results view
-       */
-      function showResults() {
-        const totalScore = answers.reduce((sum, optIdx, qIdx) => {
-          return sum + QUESTIONS[qIdx].options[optIdx].points;
-        }, 0);
-        const maxScore = QUESTIONS.reduce((sum, q) => {
-          return sum + Math.max(...q.options.map((opt) => opt.points));
-        }, 0);
-
-        let outcomeKey = "v1";
-        if (totalScore >= 8) {
-          outcomeKey = "v2";
-        } else if (totalScore >= 4) {
-          outcomeKey = "hybrid";
+    function updateProgress() {
+      let answered = 0;
+      QUESTIONS.forEach((q) => {
+        if (quizForm.querySelector(`input[name="${q.id}"]:checked`)) {
+          answered += 1;
         }
+      });
+      const pct = Math.round((answered / QUESTIONS.length) * 100);
+      progressFill.style.width = `${pct}%`;
+      progressText.textContent = `${answered} of ${QUESTIONS.length} answered`;
+      progressTrack.setAttribute("aria-valuenow", String(answered));
+    }
 
-        const outcome = OUTCOMES[outcomeKey];
+    function createResourceCard(key) {
+      const item = RESOURCE_CATALOG[key];
+      const link = document.createElement("a");
+      link.className = "resource-card";
+      link.href = item.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
 
-        // Populate Outcome Banner
-        outcomeBannerEl.className = `outcome-banner ${outcome.cssClass}`;
-        scorePillEl.textContent = `Readiness Score: ${totalScore} / ${maxScore} points`;
-        outcomeTitleEl.textContent = outcome.title;
-        outcomeSummaryEl.textContent = outcome.summary;
+      const top = document.createElement("div");
+      top.className = "resource-top";
 
-        // Populate Next Steps
-        nextStepsListEl.innerHTML = "";
-        outcome.nextSteps.forEach((step) => {
-          const li = document.createElement("li");
-          li.textContent = step;
-          nextStepsListEl.appendChild(li);
-        });
+      const title = document.createElement("span");
+      title.className = "resource-title";
+      title.textContent = `${item.title} ↗`;
 
-        // Populate Answer Breakdown & Build Plain-Text Copy Summary
-        breakdownListEl.innerHTML = "";
-        const summaryLines = [
-          "Stripe API v1 vs. v2 Readiness Assessment — Result Summary",
-          `Recommendation: ${outcome.title} (${totalScore}/${maxScore} points)`,
-          "",
-          outcome.summary,
-          "",
-          "Integration Breakdown:"
+      const badge = document.createElement("span");
+      badge.className = "resource-type";
+      badge.textContent = item.type;
+
+      top.appendChild(title);
+      top.appendChild(badge);
+
+      const desc = document.createElement("p");
+      desc.className = "resource-desc";
+      desc.textContent = item.desc;
+
+      link.appendChild(top);
+      link.appendChild(desc);
+      return link;
+    }
+
+    function renderLearningPath(tier, answerResourceKeys) {
+      learningPathContainer.innerHTML = "";
+      let stages = [];
+
+      if (tier === "v1") {
+        learningPathIntro.textContent =
+          "Follow this path to understand how /v1 and /v2 differ today—and spot the specific areas where your current /v1 patterns diverge from /v2:";
+        stages = [
+          {
+            step: "Step 1",
+            title: "Understand the Architectural Differences",
+            keys: ["v2Overview", "mixedNamespaces"]
+          },
+          {
+            step: "Step 2",
+            title: "Topics Relevant to Your Current /v1 Setup",
+            keys: answerResourceKeys.length > 0 ? answerResourceKeys : ["howEventsWork", "sdksAndCli"]
+          }
         ];
+      } else if (tier === "hybrid") {
+        learningPathIntro.textContent =
+          "Follow this path to keep your /v1 workflows running smoothly while testing and adopting select /v2 endpoints side-by-side:";
+        stages = [
+          {
+            step: "Step 1",
+            title: "Run /v1 and /v2 Side-by-Side",
+            keys: ["mixedNamespaces", "v2Overview"]
+          },
+          {
+            step: "Step 2",
+            title: "Set Up Your /v2 Testing & Debugging Environment",
+            keys: ["sandboxes", "workbenchEvents"]
+          },
+          {
+            step: "Step 3",
+            title: "Guides Matched to Your Integration Answers",
+            keys: answerResourceKeys.length > 0 ? answerResourceKeys : ["sdksAndCli", "howEventsWork"]
+          }
+        ];
+      } else {
+        learningPathIntro.textContent =
+          "Follow this three-step onboarding path to configure your test environment, set up thin events, and build on API v2:";
+        stages = [
+          {
+            step: "Step 1",
+            title: "Configure Your Sandbox & Workbench Environment",
+            keys: ["sandboxes", "workbenchEvents"]
+          },
+          {
+            step: "Step 2",
+            title: "Master API v2 Core Design Patterns",
+            keys: ["v2Overview", "sdksAndCli"]
+          },
+          {
+            step: "Step 3",
+            title: "Implementation Guides for Your Architecture",
+            keys: answerResourceKeys.length > 0 ? answerResourceKeys : ["howEventsWork", "accountsV2"]
+          }
+        ];
+      }
 
-        QUESTIONS.forEach((q, qIdx) => {
-          const chosen = q.options[answers[qIdx]];
+      stages.forEach((stage) => {
+        const stageBox = document.createElement("div");
+        stageBox.className = "path-stage";
 
-          const itemEl = document.createElement("div");
-          itemEl.className = "breakdown-item";
+        const header = document.createElement("div");
+        header.className = "stage-header";
 
-          const qEl = document.createElement("div");
-          qEl.className = "breakdown-q";
-          qEl.textContent = `${qIdx + 1}. ${q.topic}: ${q.prompt}`;
+        const pill = document.createElement("span");
+        pill.className = "stage-pill";
+        pill.textContent = stage.step;
 
-          const aEl = document.createElement("div");
-          aEl.className = "breakdown-a";
-          aEl.textContent = `Selected (${chosen.letter}): ${chosen.label} `;
+        const heading = document.createElement("h4");
+        heading.className = "stage-title";
+        heading.textContent = stage.title;
 
-          const badgeEl = document.createElement("span");
-          badgeEl.className = "badge-signal";
-          badgeEl.textContent = chosen.signal;
-          aEl.appendChild(badgeEl);
+        header.appendChild(pill);
+        header.appendChild(heading);
+        stageBox.appendChild(header);
 
-          const rEl = document.createElement("p");
-          rEl.className = "breakdown-rationale";
-          rEl.textContent = chosen.rationale;
+        const list = document.createElement("div");
+        list.className = "resource-list";
 
-          itemEl.appendChild(qEl);
-          itemEl.appendChild(aEl);
-          itemEl.appendChild(rEl);
-          breakdownListEl.appendChild(itemEl);
-
-          summaryLines.push(
-            `- ${q.topic}: ${chosen.label} [${chosen.signal}] — ${chosen.rationale}`
-          );
+        const uniqueKeys = [...new Set(stage.keys)];
+        uniqueKeys.forEach((key) => {
+          if (RESOURCE_CATALOG[key]) {
+            list.appendChild(createResourceCard(key));
+          }
         });
 
-        latestSummaryPlainText = summaryLines.join("\n");
-
-        // Toggle views
-        quizCardEl.style.display = "none";
-        resultsCardEl.classList.add("is-visible");
-        copyFeedbackEl.textContent = "";
-        updateProgress(true);
-
-        // Move keyboard focus to results card and announce for screen readers
-        resultsCardEl.focus();
-        srAnnouncerEl.textContent = `Assessment complete. Recommendation: ${outcome.title}. Score: ${totalScore} out of ${maxScore} points.`;
-      }
-
-      /**
-       * Copy result summary to clipboard safely (works inside iframes and standalone pages)
-       */
-      function copyResultSummary() {
-        if (!latestSummaryPlainText) return;
-
-        const textArea = document.createElement("textarea");
-        textArea.value = latestSummaryPlainText;
-        textArea.setAttribute("readonly", "");
-        textArea.style.position = "fixed";
-        textArea.style.top = "-9999px";
-        document.body.appendChild(textArea);
-        textArea.select();
-
-        let copied = false;
-        try {
-          copied = document.execCommand("copy");
-        } catch (err) {
-          copied = false;
-        }
-        document.body.removeChild(textArea);
-
-        copyFeedbackEl.textContent = copied
-          ? "Copied summary to clipboard!"
-          : "Unable to auto-copy; please select and copy the text above.";
-      }
-
-      /**
-       * Reset state and return to Question 1
-       */
-      function retakeQuiz() {
-        for (let i = 0; i < answers.length; i++) {
-          answers[i] = null;
-        }
-        currentIndex = 0;
-        resultsCardEl.classList.remove("is-visible");
-        quizCardEl.style.display = "block";
-        copyFeedbackEl.textContent = "";
-        renderQuestion();
-        srAnnouncerEl.textContent = "Quiz reset. Starting at Question 1 of 6.";
-      }
-
-      // Navigation Event Listeners
-      prevBtnEl.addEventListener("click", () => {
-        if (currentIndex > 0) {
-          currentIndex--;
-          renderQuestion();
-        }
+        stageBox.appendChild(list);
+        learningPathContainer.appendChild(stageBox);
       });
+    }
 
-      nextBtnEl.addEventListener("click", () => {
-        if (answers[currentIndex] === null) return;
-        if (currentIndex < QUESTIONS.length - 1) {
-          currentIndex++;
-          renderQuestion();
+    quizForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let totalScore = 0;
+      let firstUnanswered = null;
+      const notes = [];
+      const selectedResourceKeys = new Set();
+
+      QUESTIONS.forEach((q) => {
+        const selected = quizForm.querySelector(`input[name="${q.id}"]:checked`);
+        const fieldset = document.getElementById(`fieldset-${q.id}`);
+        if (!selected) {
+          fieldset.classList.add("unanswered-highlight");
+          if (!firstUnanswered) firstUnanswered = fieldset;
         } else {
-          showResults();
+          fieldset.classList.remove("unanswered-highlight");
+          const chosenOption = q.options[Number(selected.value)];
+          totalScore += chosenOption.points;
+          notes.push(chosenOption.note);
+          chosenOption.resources.forEach((r) => selectedResourceKeys.add(r));
         }
       });
 
-      copyBtnEl.addEventListener("click", copyResultSummary);
-      retakeBtnEl.addEventListener("click", retakeQuiz);
+      if (firstUnanswered) {
+        validationMsg.textContent = "Please answer all 6 questions before viewing your recommendation.";
+        firstUnanswered.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
 
-      // Initialize first question
-      renderQuestion();
-    })();
+      validationMsg.textContent = "";
+      resultBanner.className = "result-banner";
+
+      let tier = "v1";
+      if (totalScore <= 3) {
+        tier = "v1";
+        resultBanner.classList.add("tier-v1");
+        resultScore.textContent = `Score: ${totalScore} / 13 points`;
+        resultTitle.textContent = "Outcome: You’re good to stay on API v1";
+        resultSummary.textContent =
+          "Your current integration relies on /v1 conventions—such as form-encoded requests, full snapshot webhook payloads, immediate top-level list consistency, or expand parameters. Because /v1 remains fully supported and covers the core Stripe surface, migrating now would add refactoring work without immediate upside.";
+      } else if (totalScore <= 7) {
+        tier = "hybrid";
+        resultBanner.classList.add("tier-hybrid");
+        resultScore.textContent = `Score: ${totalScore} / 13 points`;
+        resultTitle.textContent = "Outcome: Either way works (or take a hybrid approach)";
+        resultSummary.textContent =
+          "Your tooling and architecture give you flexibility across both namespaces. Keep your existing /v1 flows running as-is, and feel free to call /v2 endpoints side-by-side in the same integration whenever a new feature calls for it.";
+      } else {
+        tier = "v2";
+        resultBanner.classList.add("tier-v2");
+        resultScore.textContent = `Score: ${totalScore} / 13 points`;
+        resultTitle.textContent = "Outcome: You should move to (or build on) API v2";
+        resultSummary.textContent =
+          "Your architecture and product requirements align cleanly with /v2 design patterns—including JSON payloads, thin events, lower-latency lists, or 30-day idempotent retries across POST and DELETE requests.";
+      }
+
+      renderLearningPath(tier, Array.from(selectedResourceKeys));
+
+      breakdownList.innerHTML = "";
+      notes.forEach((note) => {
+        const li = document.createElement("li");
+        li.textContent = note;
+        breakdownList.appendChild(li);
+      });
+
+      resultPanel.classList.add("visible");
+      resultPanel.focus();
+      resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      quizForm.reset();
+      validationMsg.textContent = "";
+      resultPanel.classList.remove("visible");
+      document.querySelectorAll(".question-card").forEach((el) => el.classList.remove("unanswered-highlight"));
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuestions();
   </script>
 </body>
 </html>
