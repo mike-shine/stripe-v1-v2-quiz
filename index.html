@@ -647,7 +647,7 @@
     <!-- Results Card -->
     <section class="card results-section" id="results-card" tabindex="-1" aria-labelledby="outcome-title">
       <div class="outcome-banner" id="outcome-banner">
-        <span class="score-pill" id="score-pill">Score: 0 / 12 points</span>
+        <span class="score-pill" id="score-pill">Score: 0 / 13 points</span>
         <h2 class="outcome-title" id="outcome-title"></h2>
         <p class="outcome-summary" id="outcome-summary"></p>
       </div>
@@ -685,8 +685,8 @@
 
       /**
        * Diagnostic Questions Data
-       * Each option maps to points (0 = strong v1 fit, 1 = flexible/hybrid fit, 2–3 = strong v2 fit)
-       * along with a concise signal label and developer rationale for the final breakdown.
+       * Options in every question are ordered strictly in ascending point order:
+       * A = +0 pts (v1 fit), B = +1 pt (hybrid/flexible fit), C = +2 or +3 pts (v2 fit).
        */
       const QUESTIONS = [
         {
@@ -704,19 +704,19 @@
             },
             {
               letter: "B",
-              label: "We are building a net-new feature that requires /v2-only endpoints",
-              detail: "For example: v2 Core Accounts, Event Destinations, or Money Management APIs.",
-              points: 3,
-              signal: "v2 Required",
-              rationale: "Because your target capability lives in the /v2 namespace, adopting /v2 endpoints is required for this workflow."
-            },
-            {
-              letter: "C",
-              label: "Our existing /v1 flows work fine, and we want to try a new /v2 capability alongside them",
+              label: "Our existing /v1 flows work fine, though we want to experiment with one or two new /v2 capabilities alongside them",
               detail: "We want incremental adoption without rewriting working /v1 code.",
               points: 1,
               signal: "Hybrid Fit",
               rationale: "Stripe explicitly supports calling /v1 and /v2 endpoints side-by-side within the exact same integration."
+            },
+            {
+              letter: "C",
+              label: "We are building a net-new feature or integration that specifically requires endpoints only available in /v2",
+              detail: "For example: v2 Core Accounts, Event Destinations, or Money Management APIs.",
+              points: 3,
+              signal: "v2 Required",
+              rationale: "Because your target capability lives in the /v2 namespace, adopting /v2 endpoints is required for this workflow."
             }
           ]
         },
@@ -727,6 +727,14 @@
           options: [
             {
               letter: "A",
+              label: "We make raw HTTP/cURL requests using application/x-www-form-urlencoded bodies",
+              detail: "We prefer not to refactor our HTTP client to JSON or indexed query brackets (param[0]=val).",
+              points: 0,
+              signal: "v1 Fit",
+              rationale: "API v2 requires JSON request bodies (application/json), explicit Stripe-Version headers, and indexed array brackets (param[0]=val) for direct HTTP calls."
+            },
+            {
+              letter: "B",
               label: "We use an official Stripe server-side SDK or the Stripe CLI",
               detail: "Node, Python, Ruby, Java, Go, .NET, PHP, or the stripe v2 CLI commands.",
               points: 1,
@@ -734,16 +742,8 @@
               rationale: "Official server-side SDKs automatically handle JSON encoding, Stripe-Version headers, bracketed query parameters, and auto-pagination for /v2."
             },
             {
-              letter: "B",
-              label: "We make raw HTTP/cURL requests using form-encoded bodies",
-              detail: "We send application/x-www-form-urlencoded payloads and prefer not to refactor our HTTP client.",
-              points: 0,
-              signal: "v1 Fit",
-              rationale: "API v2 requires JSON request bodies (application/json), explicit Stripe-Version headers, and indexed array brackets (param[0]=val) for direct HTTP calls."
-            },
-            {
               letter: "C",
-              label: "We make raw HTTP requests and prefer pure JSON request/response payloads",
+              label: "We make raw HTTP requests and already prefer pure JSON request/response payloads (application/json)",
               detail: "Our stack already standardizes on application/json across external APIs.",
               points: 2,
               signal: "v2 Fit",
@@ -759,26 +759,26 @@
             {
               letter: "A",
               label: "Our webhook consumers expect full object snapshots inside the event payload",
-              detail: "We rely on reading the full resource directly from the event without a follow-up GET call.",
+              detail: "We rely on reading the full resource directly from the event without making a follow-up GET request.",
               points: 0,
               signal: "v1 Fit",
               rationale: "API v2 resources emit thin events (minimal, unversioned push payloads) rather than full snapshot payloads."
             },
             {
               letter: "B",
-              label: "Our system is built around lightweight notifications (thin events)",
-              detail: "We receive a minimal event notification and fetch the latest object state via API—or are ready to do so.",
-              points: 2,
-              signal: "v2 Fit",
-              rationale: "Your event architecture already matches API v2's thin-event model and Event Destinations workflow."
-            },
-            {
-              letter: "C",
               label: "We don't rely heavily on webhooks, or we already handle both snapshot and thin events",
               detail: "Event payload format isn't a blocker for our integration.",
               points: 1,
               signal: "Flexible",
               rationale: "Having flexible event handling lets you adopt /v2 endpoints without re-architecting core webhook pipelines."
+            },
+            {
+              letter: "C",
+              label: "Our system is built around lightweight notifications (\"thin events\") that trigger an API fetch for the latest state",
+              detail: "We receive a minimal event notification and fetch the latest object state via API—or we're ready to adopt thin events.",
+              points: 2,
+              signal: "v2 Fit",
+              rationale: "Your event architecture already matches API v2's thin-event model and Event Destinations workflow."
             }
           ]
         },
@@ -789,58 +789,58 @@
           options: [
             {
               letter: "A",
-              label: "Critical workflows immediately call a top-level list endpoint after creating/updating an object",
-              detail: "We depend on immediate read-after-write consistency on top-level list queries.",
+              label: "Critical workflows immediately call a top-level list endpoint right after creating/updating an object",
+              detail: "We require immediate read-after-write consistency on top-level list queries.",
               points: 0,
               signal: "v1 Fit",
               rationale: "Top-level lists in /v1 provide immediate consistency, whereas /v2 lists are eventually consistent by default."
             },
             {
               letter: "B",
-              label: "Lower-latency list responses matter more to us than immediate consistency",
-              detail: "Our application handles eventual consistency gracefully.",
-              points: 2,
-              signal: "v2 Fit",
-              rationale: "API v2 lists are designed for lower-latency rendering using eventual consistency by default."
-            },
-            {
-              letter: "C",
-              label: "We mostly fetch individual records by ID rather than relying on list queries",
+              label: "We mostly fetch individual records by ID rather than relying on immediately consistent list queries",
               detail: "List consistency semantics rarely impact our user flows.",
               points: 1,
               signal: "Flexible",
               rationale: "Point lookups by ID avoid list consistency trade-offs across both /v1 and /v2."
+            },
+            {
+              letter: "C",
+              label: "Lower-latency list responses matter more to us than immediate read-after-write consistency",
+              detail: "Our application handles eventual consistency gracefully.",
+              points: 2,
+              signal: "v2 Fit",
+              rationale: "API v2 lists are designed for lower-latency rendering using eventual consistency by default."
             }
           ]
         },
         {
           id: "q5",
           topic: "Object Expansion, Pagination & Metadata",
-          prompt: "How heavily do you rely on expand, cursor pagination, and empty-string metadata clearing?",
+          prompt: "How heavily do you rely on expand and custom pagination loops?",
           options: [
             {
               letter: "A",
-              label: "We rely on expand parameters and starting_after / ending_before cursor loops",
-              detail: "Our codebase hydrates nested objects via expand and clears metadata using empty strings (\"\").",
+              label: "Our codebase depends on expand to hydrate nested objects in a single call and uses starting_after / ending_before cursor logic",
+              detail: "We also clear metadata keys using empty strings (\"\").",
               points: 0,
               signal: "v1 Fit",
               rationale: "API v2 does not support expand (using include on supported endpoints instead), uses page tokens/URLs, and requires null to remove metadata keys."
             },
             {
               letter: "B",
-              label: "We use an SDK for pagination (or next_page_url) and only need fields supported by include",
-              detail: "Adapting to include parameters and null metadata deletion is straightforward for us.",
-              points: 2,
-              signal: "v2 Fit",
-              rationale: "Your data-fetching patterns align cleanly with /v2's include parameter, URL-based pagination, and explicit null metadata removal."
-            },
-            {
-              letter: "C",
-              label: "We rarely expand nested objects, paginate large lists, or delete metadata keys",
+              label: "We rarely expand nested objects or paginate large lists",
               detail: "Our requests are mostly straightforward single-resource calls.",
               points: 1,
               signal: "Flexible",
               rationale: "Minimal reliance on /v1-specific query conventions keeps switching costs low."
+            },
+            {
+              letter: "C",
+              label: "We use an official SDK for pagination (or are fine following next_page_url) and only need fields supported by include",
+              detail: "Adapting to include parameters and null metadata deletion is straightforward for us.",
+              points: 2,
+              signal: "v2 Fit",
+              rationale: "Your data-fetching patterns align cleanly with /v2's include parameter, URL-based pagination, and explicit null metadata removal."
             }
           ]
         },
@@ -851,7 +851,7 @@
           options: [
             {
               letter: "A",
-              label: "Standard 24-hour POST idempotency and classic Developers Dashboard logs fit our workflow",
+              label: "Standard 24-hour idempotency on POST requests and viewing logs in the classic Developers Dashboard fit our workflow",
               detail: "Our team debugs API calls primarily in the standard Developers Dashboard.",
               points: 0,
               signal: "v1 Fit",
@@ -859,19 +859,19 @@
             },
             {
               letter: "B",
-              label: "We want idempotent DELETE requests, 30-day retry safety, and already use Workbench",
-              detail: "Automatic retry safety on failed requests and Workbench observability add real value for us.",
-              points: 2,
-              signal: "v2 Fit",
-              rationale: "API v2 extends idempotency to DELETE requests, expands replay windows to 30 days, retries failed calls safely, and integrates with Workbench."
-            },
-            {
-              letter: "C",
-              label: "Basic POST idempotency is fine, and our team is happy using Workbench for newer endpoints",
+              label: "Basic POST idempotency is sufficient, and our team is comfortable checking Workbench when debugging newer endpoints",
               detail: "Switching to Workbench for debugging is an easy adjustment.",
               points: 1,
               signal: "Flexible",
               rationale: "Comfort with Stripe Workbench removes the primary observability hurdle when testing or running /v2 calls."
+            },
+            {
+              letter: "C",
+              label: "We need idempotent DELETE requests, automatic retry safety on failed requests for up to 30 days, and already use Workbench for request logs",
+              detail: "Automatic retry safety on failed requests and Workbench observability add real value for us.",
+              points: 2,
+              signal: "v2 Fit",
+              rationale: "API v2 extends idempotency to DELETE requests, expands replay windows to 30 days, retries failed calls safely, and integrates with Workbench."
             }
           ]
         }
@@ -1058,6 +1058,9 @@
         const totalScore = answers.reduce((sum, optIdx, qIdx) => {
           return sum + QUESTIONS[qIdx].options[optIdx].points;
         }, 0);
+        const maxScore = QUESTIONS.reduce((sum, q) => {
+          return sum + Math.max(...q.options.map((opt) => opt.points));
+        }, 0);
 
         let outcomeKey = "v1";
         if (totalScore >= 8) {
@@ -1070,7 +1073,7 @@
 
         // Populate Outcome Banner
         outcomeBannerEl.className = `outcome-banner ${outcome.cssClass}`;
-        scorePillEl.textContent = `Readiness Score: ${totalScore} / 12 points`;
+        scorePillEl.textContent = `Readiness Score: ${totalScore} / ${maxScore} points`;
         outcomeTitleEl.textContent = outcome.title;
         outcomeSummaryEl.textContent = outcome.summary;
 
@@ -1086,7 +1089,7 @@
         breakdownListEl.innerHTML = "";
         const summaryLines = [
           "Stripe API v1 vs. v2 Readiness Assessment — Result Summary",
-          `Recommendation: ${outcome.title} (${totalScore}/12 points)`,
+          `Recommendation: ${outcome.title} (${totalScore}/${maxScore} points)`,
           "",
           outcome.summary,
           "",
@@ -1136,7 +1139,7 @@
 
         // Move keyboard focus to results card and announce for screen readers
         resultsCardEl.focus();
-        srAnnouncerEl.textContent = `Assessment complete. Recommendation: ${outcome.title}. Score: ${totalScore} out of 12 points.`;
+        srAnnouncerEl.textContent = `Assessment complete. Recommendation: ${outcome.title}. Score: ${totalScore} out of ${maxScore} points.`;
       }
 
       /**
