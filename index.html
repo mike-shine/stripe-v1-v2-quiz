@@ -470,7 +470,7 @@
       <span class="badge">Stripe Developer Curriculum</span>
       <h1>Should You Stay on API v1 or Move to v2?</h1>
       <p class="subtitle">
-        Answer six quick questions about how your integration is built today to see which API namespace fits best—and get a tailored Stripe learning path for your next steps.
+        Answer six questions about your integration to see which API namespace fits best. Then, get a tailored Stripe learning path for your next steps.
       </p>
       <div class="progress-bar-wrap" aria-label="Quiz completion progress">
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progressTrack">
@@ -485,7 +485,7 @@
 
       <div class="actions">
         <button type="submit" class="btn-primary">See My Recommendation & Learning Path</button>
-        <button type="button" class="btn-secondary" id="resetBtn">Reset Answers</button>
+        <button type="button" class="btn-secondary" id="resetBtn">Start Over</button>
         <p class="validation-msg" id="validationMsg" role="alert" aria-live="assertive"></p>
       </div>
     </form>
@@ -590,13 +590,13 @@
             resources: []
           },
           {
-            label: "B. Our existing /v1 flows work fine, though we want to adopt one or two new /v2 capabilities alongside them.",
+            label: "B. Our existing /v1 flows work fine, but we want to adopt one or two new /v2 capabilities alongside them.",
             points: 1,
             note: "You want to pair existing /v1 flows with selective /v2 features.",
             resources: ["mixedNamespaces"]
           },
           {
-            label: "C. We are building a net-new feature or integration that specifically requires /v2 endpoints (e.g., Accounts v2, Event Destinations, Money Management).",
+            label: "C. We're building a new feature or integration that specifically requires /v2 endpoints (e.g., Accounts v2, Event Destinations, Money Management).",
             points: 3,
             note: "Your roadmap specifically requires /v2-exclusive endpoints.",
             resources: ["accountsV2", "accountsV2Ref"]
