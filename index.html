@@ -608,7 +608,7 @@
         legend: "2. How does your codebase communicate with the Stripe API?",
         options: [
           {
-            label: "A. We make raw HTTP/cURL requests using application/x-www-form-urlencoded bodies and don't want to refactor our HTTP client.",
+            label: "A. We make raw HTTP/cURL requests using application/x-www-form-urlencoded bodies.",
             points: 0,
             note: "Your HTTP client is tied to form-encoded requests rather than JSON.",
             resources: ["sdksAndCli"]
@@ -620,7 +620,7 @@
             resources: ["sdksAndCli"]
           },
           {
-            label: "C. We make raw HTTP requests and already prefer pure JSON request/response payloads (application/json).",
+            label: "C. We make raw HTTP requests and prefer pure JSON request/response payloads (application/json).",
             points: 2,
             note: "Your stack already prefers pure JSON request and response bodies.",
             resources: ["v2Overview"]
@@ -833,7 +833,7 @@
 
       if (tier === "v1") {
         learningPathIntro.textContent =
-          "Follow this path to understand how /v1 and /v2 differ today—and spot the specific areas where your current /v1 patterns diverge from /v2:";
+          "Follow this path to understand how /v1 and /v2 differ today, and spot the specific areas where your current /v1 patterns diverge from /v2:";
         stages = [
           {
             step: "Step 1",
@@ -868,7 +868,7 @@
         ];
       } else {
         learningPathIntro.textContent =
-          "Follow this three-step onboarding path to configure your test environment, set up thin events, and build on API v2:";
+          "Follow this onboarding path to configure your test environment, set up thin events, and build on API v2:";
         stages = [
           {
             step: "Step 1",
@@ -960,7 +960,7 @@
         resultScore.textContent = `Score: ${totalScore} / 13 points`;
         resultTitle.textContent = "Outcome: You’re good to stay on API v1";
         resultSummary.textContent =
-          "Your current integration relies on /v1 conventions—such as form-encoded requests, full snapshot webhook payloads, immediate top-level list consistency, or expand parameters. Because /v1 remains fully supported and covers the core Stripe surface, migrating now would add refactoring work without immediate upside.";
+          "Your current integration relies on /v1 conventions—such as form-encoded requests, full snapshot webhook payloads, immediate top-level list consistency, or expand parameters. Because /v1 remains fully supported and covers the core Stripe surface, migrating now would add refactoring work without immediate benefit.";
       } else if (totalScore <= 7) {
         tier = "hybrid";
         resultBanner.classList.add("tier-hybrid");
